@@ -1,0 +1,158 @@
+@using DevExtreme.AspNet.Mvc
+@using StokFlow.ViewModels.Sales
+
+@{
+    ViewData["Title"] = "Satış Ekranı";
+}
+
+<h4>Satış Ekranı</h4>
+
+@(Html.DevExtreme().DataGrid<SaleGridViewModel>()
+    .ID("salesGrid")
+    .DataSource(d => d.Mvc()
+        .Controller("Sales")
+        .LoadAction("GetSales")
+        .InsertAction("CreateSale")
+        .Key("Id")
+    )
+    .RemoteOperations(true)
+    .ShowBorders(true)
+    .ColumnAutoWidth(true)
+    .SearchPanel(s => s
+        .Visible(true)
+        .Placeholder("Satış ara...")
+    )
+    .Paging(p => p.PageSize(10))
+    .Pager(p => p
+        .Visible(true)
+        .ShowInfo(true)
+        .ShowPageSizeSelector(true)
+        .AllowedPageSizes(new[] { 10, 20, 50 })
+    )
+    .Editing(e => e
+        .Mode(GridEditMode.Form)
+        .AllowAdding(true)
+        .UseIcons(true)
+    )
+    .Columns(columns =>
+    {
+        columns.AddFor(m => m.ProductId)
+            .Caption("Ürün")
+            .Lookup(l => l
+                .DataSource(d => d.Mvc()
+                    .Controller("Product")
+                    .LoadAction("GetProductLookup")
+                    .Key("Id")
+                )
+                .ValueExpr("Id")
+                .DisplayExpr("Name")
+            )
+            .SetCellValue("setProductValue")
+            .ValidationRules(r =>
+            {
+                r.AddRequired().Message("Ürün seçimi zorunludur.");
+            });
+
+        columns.AddFor(m => m.CustomerId)
+            .Caption("Müşteri")
+            .Lookup(l => l
+                .DataSource(d => d.Mvc()
+                    .Controller("Customer")
+                    .LoadAction("GetCustomerLookup")
+                    .Key("Id")
+                )
+                .ValueExpr("Id")
+                .DisplayExpr("DisplayName")
+            )
+            .ValidationRules(r =>
+            {
+                r.AddRequired().Message("Müşteri seçimi zorunludur.");
+            });
+
+        columns.AddFor(m => m.Quantity)
+            .Caption("Adet")
+            .DataType(GridColumnDataType.Number)
+            .SetCellValue("setQuantityValue")
+            .ValidationRules(r =>
+            {
+                r.AddRequired().Message("Satış adedi zorunludur.");
+                r.AddRange().Min(1).Message("Satış adedi 0'dan büyük olmalıdır.");
+            });
+
+        columns.AddFor(m => m.Listprice)
+            .Caption("Liste Fiyatı")
+            .DataType(GridColumnDataType.Number)
+            .Format("#,##0.00 TL")
+            .AllowEditing(false);
+
+        columns.AddFor(m => m.Salesprice)
+            .Caption("Satış Fiyatı")
+            .DataType(GridColumnDataType.Number)
+            .Format("#,##0.00 TL")
+            .SetCellValue("setSalesPriceValue")
+            .ValidationRules(r =>
+            {
+                r.AddRequired().Message("Satış fiyatı zorunludur.");
+                r.AddRange().Min(0).Message("Satış fiyatı 0'dan küçük olamaz.");
+            });
+
+        columns.AddFor(m => m.Discountrate)
+            .Caption("İskonto (%)")
+            .DataType(GridColumnDataType.Number)
+            .Format("#,##0.00")
+            .AllowEditing(false);
+
+        columns.AddFor(m => m.Amount)
+            .Caption("Tutar")
+            .DataType(GridColumnDataType.Number)
+            .Format("#,##0.00 TL")
+            .AllowEditing(false);
+
+        columns.AddFor(m => m.Date)
+            .Caption("Satış Tarihi")
+            .DataType(GridColumnDataType.Date)
+            .Format("dd.MM.yyyy");
+    })
+)
+
+<script>
+    function setProductValue(newData, value) {
+        newData.ProductId = value;
+        newData.Listprice = null;
+        newData.Salesprice = null;
+        newData.Discountrate = null;
+        newData.Amount = null;
+
+        if (!value) {
+            return;
+        }
+
+        return $.getJSON("/Product/GetProductPrice", { id: value })
+            .done(function (price) {
+                newData.Listprice = price;
+                newData.Salesprice = price;
+                newData.Discountrate = 0;
+            });
+    }
+
+    function setSalesPriceValue(newData, value, currentRowData) {
+        newData.Salesprice = value;
+        setSaleAmount(newData, currentRowData.Quantity, value);
+
+        const listPrice = currentRowData.Listprice;
+        if (listPrice && listPrice > 0 && value !== null && value !== undefined) {
+            newData.Discountrate = Number((((listPrice - value) / listPrice) * 100).toFixed(2));
+        }
+    }
+
+    function setQuantityValue(newData, value, currentRowData) {
+        newData.Quantity = value;
+        setSaleAmount(newData, value, currentRowData.Salesprice);
+    }
+
+    function setSaleAmount(newData, quantity, salesPrice) {
+        if (quantity !== null && quantity !== undefined && salesPrice !== null && salesPrice !== undefined) {
+            newData.Amount = Number((quantity * salesPrice).toFixed(2));
+        }
+    }
+</script>

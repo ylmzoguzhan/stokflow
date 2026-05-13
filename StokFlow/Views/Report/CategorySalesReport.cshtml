@@ -1,0 +1,128 @@
+@{
+    ViewData["Title"] = "Kategori Satış Raporu";
+}
+
+<h4>Kategori Satış Raporu</h4>
+
+<div class="row g-3 align-items-end mb-3">
+    <div class="col-md-3">
+        <label class="form-label" for="startDateBox">Başlangıç Tarihi</label>
+        <div id="startDateBox"></div>
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="endDateBox">Bitiş Tarihi</label>
+        <div id="endDateBox"></div>
+    </div>
+    <div class="col-md-2">
+        <div id="filterButton"></div>
+    </div>
+</div>
+
+<div id="categorySalesGrid"></div>
+
+<script>
+    $(function () {
+        const today = new Date();
+        const firstDayOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
+
+        $("#startDateBox").dxDateBox({
+            type: "date",
+            displayFormat: "dd.MM.yyyy",
+            value: firstDayOfMonth
+        });
+
+        $("#endDateBox").dxDateBox({
+            type: "date",
+            displayFormat: "dd.MM.yyyy",
+            value: today
+        });
+
+        $("#filterButton").dxButton({
+            text: "Filtrele",
+            type: "default",
+            width: "100%",
+            onClick: function () {
+                $("#categorySalesGrid").dxDataGrid("instance").refresh();
+            }
+        });
+
+        $("#categorySalesGrid").dxDataGrid({
+            dataSource: DevExpress.data.AspNet.createStore({
+                key: "CategoryId",
+                loadUrl: "/Report/GetCategorySalesReport",
+                onBeforeSend: function (_, ajaxOptions) {
+                    ajaxOptions.data.startDate = toIsoDate($("#startDateBox").dxDateBox("instance").option("value"));
+                    ajaxOptions.data.endDate = toIsoDate($("#endDateBox").dxDateBox("instance").option("value"));
+                }
+            }),
+            remoteOperations: true,
+            showBorders: true,
+            columnAutoWidth: true,
+            searchPanel: {
+                visible: true,
+                placeholder: "Kategori ara..."
+            },
+            paging: {
+                pageSize: 10
+            },
+            pager: {
+                visible: true,
+                showInfo: true,
+                showPageSizeSelector: true,
+                allowedPageSizes: [10, 20, 50]
+            },
+            columns: [
+                {
+                    dataField: "CategoryName",
+                    caption: "Kategori"
+                },
+                {
+                    dataField: "TotalQuantity",
+                    caption: "Satılan Adet",
+                    dataType: "number",
+                    format: "#,##0.##"
+                },
+                {
+                    dataField: "TotalAmount",
+                    caption: "Toplam Satış",
+                    dataType: "number",
+                    format: "#,##0.00 TL"
+                },
+                {
+                    dataField: "AverageDiscountRate",
+                    caption: "Ortalama İskonto (%)",
+                    dataType: "number",
+                    format: "#,##0.00"
+                }
+            ],
+            summary: {
+                totalItems: [
+                    {
+                        column: "TotalQuantity",
+                        summaryType: "sum",
+                        valueFormat: "#,##0.##",
+                        displayFormat: "Toplam: {0}"
+                    },
+                    {
+                        column: "TotalAmount",
+                        summaryType: "sum",
+                        valueFormat: "#,##0.00 TL",
+                        displayFormat: "Toplam: {0}"
+                    }
+                ]
+            }
+        });
+    });
+
+    function toIsoDate(value) {
+        if (!value) {
+            return null;
+        }
+
+        const date = new Date(value);
+        const month = String(date.getMonth() + 1).padStart(2, "0");
+        const day = String(date.getDate()).padStart(2, "0");
+
+        return `${date.getFullYear()}-${month}-${day}`;
+    }
+</script>

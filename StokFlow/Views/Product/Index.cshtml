@@ -1,0 +1,124 @@
+@using DevExtreme.AspNet.Mvc
+@using StokFlow.ViewModels.Products
+
+@{
+    ViewData["Title"] = "Ürün Yönetimi";
+}
+
+<h4>Ürün Yönetimi</h4>
+
+@(Html.DevExtreme().DataGrid<ProductGridViewModel>()
+    .ID("productGrid")
+    .DataSource(d => d.Mvc()
+        .Controller("Product")
+        .LoadAction("GetProducts")
+        .InsertAction("CreateProduct")
+        .UpdateAction("UpdateProduct")
+        .Key("Id")
+    )
+    .RemoteOperations(true)
+    .ShowBorders(true)
+    .ColumnAutoWidth(true)
+    .SearchPanel(s => s
+        .Visible(true)
+        .Placeholder("Ürün ara...")
+    )
+    .Paging(p => p.PageSize(10))
+    .Pager(p => p
+        .Visible(true)
+        .ShowInfo(true)
+        .ShowPageSizeSelector(true)
+        .AllowedPageSizes(new[] { 10, 20, 50 })
+    )
+    .Editing(e => e
+        .Mode(GridEditMode.Form)
+        .AllowAdding(true)
+        .AllowUpdating(true)
+        .UseIcons(true)
+    )
+    .Columns(columns =>
+    {
+        columns.AddFor(m => m.Name)
+            .Caption("Ürün Adı")
+            .ValidationRules(r =>
+            {
+                r.AddRequired().Message("Ürün adı zorunludur.");
+            });
+
+        columns.AddFor(m => m.CategoryId)
+            .Caption("Kategori")
+            .Lookup(l => l
+                .DataSource(d => d.Mvc()
+                    .Controller("Category")
+                    .LoadAction("GetCategoryLookup")
+                    .Key("Id")
+                )
+                .ValueExpr("Id")
+                .DisplayExpr("Name")
+            );
+
+        columns.AddFor(m => m.Salesprice)
+            .Caption("Satış Fiyatı")
+            .DataType(GridColumnDataType.Number)
+            .Format("#,##0.00 TL")
+            .ValidationRules(r =>
+            {
+                r.AddRequired().Message("Satış fiyatı zorunludur.");
+                r.AddRange().Min(0).Message("Satış fiyatı 0'dan küçük olamaz.");
+            });
+
+        columns.AddFor(m => m.ImageSrc)
+            .Caption("Görsel")
+            .Width(120)
+            .AllowFiltering(false)
+            .AllowSorting(false)
+            .CellTemplate(new JS("renderProductImage"))
+            .EditCellTemplate(new JS("renderImageUploader"));
+    })
+)
+
+<script>
+    const fallbackProductImage = "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`
+        <svg xmlns="http://www.w3.org/2000/svg" width="56" height="56" viewBox="0 0 56 56">
+            <rect width="56" height="56" rx="4" fill="#f8f9fa"/>
+            <path d="M18 38h20a2 2 0 0 0 2-2V20a2 2 0 0 0-2-2H18a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2Z" fill="none" stroke="#adb5bd" stroke-width="2"/>
+            <path d="m19 34 6-7 5 5 3-4 5 6" fill="none" stroke="#adb5bd" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="33" cy="23" r="2" fill="#adb5bd"/>
+        </svg>
+    `);
+
+    function renderProductImage(container, options) {
+        const imageSrc = options.value ? "/" + options.value : fallbackProductImage;
+
+        $("<img>")
+            .attr("src", imageSrc)
+            .attr("alt", "Ürün görseli")
+            .css({
+                width: "56px",
+                height: "56px",
+                objectFit: "cover",
+                borderRadius: "4px",
+                border: "1px solid #ddd"
+            })
+            .on("error", function () {
+                $(this).off("error");
+                $(this).attr("src", fallbackProductImage);
+            })
+            .appendTo(container);
+    }
+
+    function renderImageUploader(container, options) {
+        $("<div>").dxFileUploader({
+            name: "files",
+            multiple: false,
+            accept: "image/*",
+            uploadMode: "instantly",
+            uploadUrl: "/Product/UploadImage",
+            selectButtonText: "Görsel Seç",
+            labelText: "veya buraya sürükle",
+            onUploaded: function (e) {
+                options.setValue(e.request.responseText);
+            }
+        }).appendTo(container);
+    }
+</script>

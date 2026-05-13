@@ -1,0 +1,68 @@
+@{
+    ViewData["Title"] = "Stok Raporu";
+}
+
+<h4>Stok Raporu</h4>
+
+<div id="stockStatusGrid"></div>
+
+<script>
+    $(function () {
+        $("#stockStatusGrid").dxDataGrid({
+            dataSource: DevExpress.data.AspNet.createStore({
+                key: "ProductId",
+                loadUrl: "/Report/GetStockStatusReport"
+            }),
+            remoteOperations: true,
+            showBorders: true,
+            columnAutoWidth: true,
+            searchPanel: {
+                visible: true,
+                placeholder: "Ürün ara..."
+            },
+            paging: {
+                pageSize: 10
+            },
+            pager: {
+                visible: true,
+                showInfo: true,
+                showPageSizeSelector: true,
+                allowedPageSizes: [10, 20, 50]
+            },
+            columns: [
+                {
+                    dataField: "ProductName",
+                    caption: "Ürün"
+                },
+                {
+                    dataField: "CategoryName",
+                    caption: "Kategori"
+                },
+                {
+                    dataField: "CurrentStock",
+                    caption: "Mevcut Stok",
+                    dataType: "number",
+                    format: "#,##0.##"
+                }
+            ],
+            onRowPrepared: function (e) {
+                if (e.rowType === "data" && e.data.CurrentStock <= 0) {
+                    e.rowElement.css({
+                        backgroundColor: "#ffe3e3",
+                        color: "#9c0006"
+                    });
+                }
+            },
+            summary: {
+                totalItems: [
+                    {
+                        column: "CurrentStock",
+                        summaryType: "sum",
+                        valueFormat: "#,##0.##",
+                        displayFormat: "Toplam: {0}"
+                    }
+                ]
+            }
+        });
+    });
+</script>

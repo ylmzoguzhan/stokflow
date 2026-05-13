@@ -1,0 +1,62 @@
+@{
+    ViewData["Title"] = "Stok Hareketleri";
+}
+
+<h4>Stok Hareketleri</h4>
+
+<div id="stockMovementGrid"></div>
+
+<script>
+    $(function () {
+        $("#stockMovementGrid").dxDataGrid({
+            dataSource: DevExpress.data.AspNet.createStore({
+                key: "Id",
+                loadUrl: "/Report/GetStockMovementReport"
+            }),
+            remoteOperations: true,
+            showBorders: true,
+            columnAutoWidth: true,
+            searchPanel: {
+                visible: true,
+                placeholder: "Ürün ara..."
+            },
+            paging: {
+                pageSize: 10
+            },
+            pager: {
+                visible: true,
+                showInfo: true,
+                showPageSizeSelector: true,
+                allowedPageSizes: [10, 20, 50]
+            },
+            columns: [
+                {
+                    dataField: "Id",
+                    caption: "ID",
+                    dataType: "number"
+                },
+                {
+                    dataField: "ProductId",
+                    caption: "Ürün ID",
+                    dataType: "number"
+                },
+                {
+                    dataField: "ProductName",
+                    caption: "Ürün"
+                },
+                {
+                    dataField: "Quantity",
+                    caption: "Miktar",
+                    dataType: "number",
+                    format: "#,##0.##"
+                },
+                {
+                    dataField: "Date",
+                    caption: "Tarih",
+                    dataType: "datetime",
+                    format: "dd.MM.yyyy HH:mm"
+                }
+            ]
+        });
+    });
+</script>

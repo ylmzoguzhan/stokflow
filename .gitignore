@@ -1,0 +1,45 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+
+# User-specific files
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+.vscode/
+.idea/
+
+# macOS
+.DS_Store
+
+# Logs
+*.log
+
+# ASP.NET / .NET
+appsettings.Local.json
+appsettings.*.local.json
+*.db
+*.db-shm
+*.db-wal
+
+# NuGet
+*.nupkg
+packages/
+project.lock.json
+project.assets.json
+
+# Test results
+TestResults/
+coverage/
+*.coverage
+*.coveragexml
+
+# Publish output
+publish/
+artifacts/
+
+# Uploaded/generated local product images can be kept out if desired.
+# Remove this rule if sample images should be included in the repository.
+StokFlow/wwwroot/images/products/

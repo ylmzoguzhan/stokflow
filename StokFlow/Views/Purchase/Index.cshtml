@@ -1,0 +1,121 @@
+@using DevExtreme.AspNet.Mvc
+@using StokFlow.ViewModels.Purchases
+
+@{
+    ViewData["Title"] = "Satın Alım";
+}
+
+<h4>Satın Alım</h4>
+
+@(Html.DevExtreme().DataGrid<PurchaseGridViewModel>()
+    .ID("purchaseGrid")
+    .DataSource(d => d.Mvc()
+        .Controller("Purchase")
+        .LoadAction("GetPurchases")
+        .InsertAction("CreatePurchase")
+        .Key("Id")
+    )
+    .RemoteOperations(true)
+    .ShowBorders(true)
+    .ColumnAutoWidth(true)
+    .SearchPanel(s => s
+        .Visible(true)
+        .Placeholder("Satın alım ara...")
+    )
+    .Paging(p => p.PageSize(10))
+    .Pager(p => p
+        .Visible(true)
+        .ShowInfo(true)
+        .ShowPageSizeSelector(true)
+        .AllowedPageSizes(new[] { 10, 20, 50 })
+    )
+    .Editing(e => e
+        .Mode(GridEditMode.Form)
+        .AllowAdding(true)
+        .UseIcons(true)
+    )
+    .Columns(columns =>
+    {
+        columns.AddFor(m => m.ProductId)
+            .Caption("Ürün")
+            .Lookup(l => l
+                .DataSource(d => d.Mvc()
+                    .Controller("Product")
+                    .LoadAction("GetProductLookup")
+                    .Key("Id")
+                )
+                .ValueExpr("Id")
+                .DisplayExpr("Name")
+            )
+            .ValidationRules(r =>
+            {
+                r.AddRequired().Message("Ürün seçimi zorunludur.");
+            });
+
+        columns.AddFor(m => m.CustomerId)
+            .Caption("Müşteri")
+            .Lookup(l => l
+                .DataSource(d => d.Mvc()
+                    .Controller("Customer")
+                    .LoadAction("GetCustomerLookup")
+                    .Key("Id")
+                )
+                .ValueExpr("Id")
+                .DisplayExpr("DisplayName")
+            )
+            .ValidationRules(r =>
+            {
+                r.AddRequired().Message("Müşteri seçimi zorunludur.");
+            });
+
+        columns.AddFor(m => m.Quantity)
+            .Caption("Adet")
+            .DataType(GridColumnDataType.Number)
+            .SetCellValue("setQuantityValue")
+            .ValidationRules(r =>
+            {
+                r.AddRequired().Message("Alım adedi zorunludur.");
+                r.AddRange().Min(1).Message("Alım adedi 0'dan büyük olmalıdır.");
+            });
+
+        columns.AddFor(m => m.Price)
+            .Caption("Birim Alış Fiyatı")
+            .DataType(GridColumnDataType.Number)
+            .Format("#,##0.00 TL")
+            .SetCellValue("setPriceValue")
+            .ValidationRules(r =>
+            {
+                r.AddRequired().Message("Alış fiyatı zorunludur.");
+                r.AddRange().Min(0).Message("Alış fiyatı 0'dan küçük olamaz.");
+            });
+
+        columns.AddFor(m => m.Amount)
+            .Caption("Tutar")
+            .DataType(GridColumnDataType.Number)
+            .Format("#,##0.00 TL")
+            .AllowEditing(false);
+
+        columns.AddFor(m => m.Date)
+            .Caption("Alım Tarihi")
+            .DataType(GridColumnDataType.Date)
+            .Format("dd.MM.yyyy");
+    })
+)
+
+<script>
+    function setQuantityValue(newData, value, currentRowData) {
+        newData.Quantity = value;
+        setPurchaseAmount(newData, value, currentRowData.Price);
+    }
+
+    function setPriceValue(newData, value, currentRowData) {
+        newData.Price = value;
+        setPurchaseAmount(newData, currentRowData.Quantity, value);
+    }
+
+    function setPurchaseAmount(newData, quantity, price) {
+        if (quantity !== null && quantity !== undefined && price !== null && price !== undefined) {
+            newData.Amount = Number((quantity * price).toFixed(2));
+        }
+    }
+</script>

@@ -1,0 +1,132 @@
+@model StokFlow.ViewModels.Home.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <div>
+        <h4 class="mb-1">StokFlow Dashboard</h4>
+        <div class="text-muted">Satış, satın alım ve stok durumunun kısa özeti</div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-md-3">
+        <div class="border rounded p-3 h-100">
+            <div class="text-muted small">Ürün Sayısı</div>
+            <div class="fs-3 fw-semibold">@Model.ProductCount</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="border rounded p-3 h-100">
+            <div class="text-muted small">Müşteri Sayısı</div>
+            <div class="fs-3 fw-semibold">@Model.CustomerCount</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="border rounded p-3 h-100">
+            <div class="text-muted small">Bugünkü Satış</div>
+            <div class="fs-3 fw-semibold">@Model.TodaySalesAmount.ToString("N2") TL</div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="border rounded p-3 h-100">
+            <div class="text-muted small">Toplam Stok</div>
+            <div class="fs-3 fw-semibold">@Model.TotalStockQuantity.ToString("N2")</div>
+            <div class="text-muted small">Stoksuz ürün: @Model.OutOfStockProductCount</div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="border rounded p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0">Son Satışlar</h5>
+                <a class="btn btn-sm btn-outline-primary" asp-controller="Sales" asp-action="Index">
+                    Satışlara Git
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Ürün</th>
+                            <th>Müşteri</th>
+                            <th class="text-end">Tutar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.LastSales.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="3" class="text-muted">Henüz satış kaydı yok.</td>
+                            </tr>
+                        }
+                        @foreach (var sale in Model.LastSales)
+                        {
+                            <tr>
+                                <td>@sale.ProductName</td>
+                                <td>@sale.CustomerName</td>
+                                <td class="text-end">@((sale.Amount ?? 0).ToString("N2")) TL</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="border rounded p-3 h-100">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+                <h5 class="mb-0">Son Satın Alımlar</h5>
+                <a class="btn btn-sm btn-outline-primary" asp-controller="Purchase" asp-action="Index">
+                    Alımlara Git
+                </a>
+            </div>
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Ürün</th>
+                            <th>Müşteri</th>
+                            <th class="text-end">Tutar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @if (Model.LastPurchases.Count == 0)
+                        {
+                            <tr>
+                                <td colspan="3" class="text-muted">Henüz satın alım kaydı yok.</td>
+                            </tr>
+                        }
+                        @foreach (var purchase in Model.LastPurchases)
+                        {
+                            <tr>
+                                <td>@purchase.ProductName</td>
+                                <td>@purchase.CustomerName</td>
+                                <td class="text-end">@((purchase.Amount ?? 0).ToString("N2")) TL</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="border rounded p-3">
+    <h5 class="mb-3">Hızlı İşlemler</h5>
+    <div class="d-flex flex-wrap gap-2">
+        <a class="btn btn-primary" asp-controller="Product" asp-action="Index">Ürün Yönetimi</a>
+        <a class="btn btn-primary" asp-controller="Sales" asp-action="Index">Satış Oluştur</a>
+        <a class="btn btn-primary" asp-controller="Purchase" asp-action="Index">Satın Alım</a>
+        <a class="btn btn-outline-primary" asp-controller="Report" asp-action="CategorySalesReport">
+            Satış Raporu
+        </a>
+        <a class="btn btn-outline-primary" asp-controller="Report" asp-action="StockStatusReport">
+            Stok Raporu
+        </a>
+    </div>
+</div>

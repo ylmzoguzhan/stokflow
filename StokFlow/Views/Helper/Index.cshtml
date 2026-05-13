@@ -1,0 +1,109 @@
+@using DevExtreme.AspNet.Mvc
+@using StokFlow.Models
+
+@{
+    ViewData["Title"] = "Yardımcı Menü";
+}
+
+<h4>Yardımcı Menü</h4>
+
+<div class="alert alert-info">
+    Bu sayfa, test işlemlerinde hızlanmak için kategori ve müşteri kayıtlarını hızlıca oluşturmak amacıyla eklenmiştir.
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-6">
+        <div class="border rounded p-3 h-100">
+            <h5 class="mb-3">Kategori Ekle</h5>
+
+            @(Html.DevExtreme().DataGrid<Category>()
+                .ID("categoryGrid")
+                .DataSource(d => d.Mvc()
+                    .Controller("Category")
+                    .LoadAction("GetCategories")
+                    .InsertAction("CreateCategory")
+                    .Key("Id")
+                )
+                .RemoteOperations(true)
+                .ShowBorders(true)
+                .ColumnAutoWidth(true)
+                .SearchPanel(s => s
+                    .Visible(true)
+                    .Placeholder("Kategori ara...")
+                )
+                .Paging(p => p.PageSize(10))
+                .Pager(p => p
+                    .Visible(true)
+                    .ShowInfo(true)
+                    .ShowPageSizeSelector(true)
+                    .AllowedPageSizes(new[] { 10, 20, 50 })
+                )
+                .Editing(e => e
+                    .Mode(GridEditMode.Form)
+                    .AllowAdding(true)
+                    .UseIcons(true)
+                )
+                .Columns(columns =>
+                {
+                    columns.AddFor(m => m.Name)
+                        .Caption("Kategori Adı")
+                        .ValidationRules(r =>
+                        {
+                            r.AddRequired().Message("Kategori adı zorunludur.");
+                        });
+                })
+            )
+        </div>
+    </div>
+
+    <div class="col-lg-6">
+        <div class="border rounded p-3 h-100">
+            <h5 class="mb-3">Müşteri Ekle</h5>
+
+            @(Html.DevExtreme().DataGrid<Customer>()
+                .ID("customerGrid")
+                .DataSource(d => d.Mvc()
+                    .Controller("Customer")
+                    .LoadAction("GetCustomers")
+                    .InsertAction("CreateCustomer")
+                    .Key("Id")
+                )
+                .RemoteOperations(true)
+                .ShowBorders(true)
+                .ColumnAutoWidth(true)
+                .SearchPanel(s => s
+                    .Visible(true)
+                    .Placeholder("Müşteri ara...")
+                )
+                .Paging(p => p.PageSize(10))
+                .Pager(p => p
+                    .Visible(true)
+                    .ShowInfo(true)
+                    .ShowPageSizeSelector(true)
+                    .AllowedPageSizes(new[] { 10, 20, 50 })
+                )
+                .Editing(e => e
+                    .Mode(GridEditMode.Form)
+                    .AllowAdding(true)
+                    .UseIcons(true)
+                )
+                .Columns(columns =>
+                {
+                    columns.AddFor(m => m.Customertitle)
+                        .Caption("Müşteri Adı")
+                        .ValidationRules(r =>
+                        {
+                            r.AddRequired().Message("Müşteri adı zorunludur.");
+                        });
+
+                    columns.AddFor(m => m.Customernumber)
+                        .Caption("Müşteri Numarası")
+                        .ValidationRules(r =>
+                        {
+                            r.AddRequired().Message("Müşteri numarası zorunludur.");
+                        });
+                })
+            )
+        </div>
+    </div>
+</div>
